@@ -18,9 +18,32 @@ const TASKS = [
   },
 ];
 
-const App = () => {
-  const [tasks, settasks] = useState(TASKS);
+// API call to get all tasks
+const getAllTasksAPI = () => {
+  return axios.get(`${kbaseURL}/tasks`)
+    .then(response => response.data);
+};
 
+// convert from API format to our format
+const convertFromAPI = apiTask => {
+  const newTask = {
+    ...apiTask,
+    isComplete : apiTask.is_complete
+  };
+  delete newTask.is_complete;
+  return newTask;
+};
+
+
+const App = () => {
+  // wave 3
+  const [tasks, settasks] = useState(TASKS);
+  // wave 4
+
+
+  useEffect(() => {
+    getAllTasksAPI().then(data => settasks(data));
+  }, []);
 
 
 // toggle complete feature
@@ -40,7 +63,6 @@ const App = () => {
       return task.id !== id;
     }));
   };
-
   return (
     <div className="App">
       <header className="App-header">
@@ -57,5 +79,4 @@ const App = () => {
     </div>
   );
 };
-
 export default App;

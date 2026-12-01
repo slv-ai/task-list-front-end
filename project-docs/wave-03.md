@@ -10,7 +10,6 @@ We will update and implement the following features:
 1. Update the toggle `complete` feature of each `Task` to update the state of the task data stored in `App`.
 1. Add a feature to delete a `task` from the task data stored and rendered by the `App`.
 
-
 ## Lifting Up State
 <details>
     <summary>Expand for hints on lifting the state up to <code>App</code></summary>
@@ -44,7 +43,3 @@ We will update and implement the following features:
 3. Update button to receive the callback in the <code>onClick</code> attribute.
 
 </details>
-
-
-
-

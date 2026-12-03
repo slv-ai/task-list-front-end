@@ -43,8 +43,6 @@ const convertFromAPI = apiTask => {
   return newTask;
 };
 
-
-
 const App = () => {
   const [tasks, settasks] = useState([]);
   useEffect(() => {

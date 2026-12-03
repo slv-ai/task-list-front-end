@@ -5,18 +5,18 @@ import axios from 'axios';
 
 const kbaseURL = import.meta.env.VITE_BASE_URL;
 
-const TASKS = [
-  {
-    id: 1,
-    title: 'Mow the lawn',
-    isComplete: false,
-  },
-  {
-    id: 2,
-    title: 'Cook Pasta',
-    isComplete: true,
-  },
-];
+// const TASKS = [
+//   {
+//     id: 1,
+//     title: 'Mow the lawn',
+//     isComplete: false,
+//   },
+//   {
+//     id: 2,
+//     title: 'Cook Pasta',
+//     isComplete: true,
+//   },
+// ];
 
 // API call to get all tasks
 const getAllTasksAPI = () => {
@@ -24,7 +24,16 @@ const getAllTasksAPI = () => {
     .then(response => response.data);
 };
 
-// convert from API format to our format
+const toggleAPI = (id, markComplete) => { 
+  const endPoint = markComplete ? 'mark_complete' : 'mark_incomplete'
+  return axios.patch(`${kbaseURL}/tasks/${id}/${endPoint}`);
+}
+
+const deleteAPI = (id) => { 
+  return axios.delete(`${kbaseURL}/tasks/${id}`);
+}
+
+// // convert from API format to our format
 const convertFromAPI = apiTask => {
   const newTask = {
     ...apiTask,
@@ -35,33 +44,54 @@ const convertFromAPI = apiTask => {
 };
 
 
+
 const App = () => {
-  // wave 3
-  const [tasks, settasks] = useState(TASKS);
-  // wave 4
-
-
+  const [tasks, settasks] = useState([]);
   useEffect(() => {
-    getAllTasksAPI().then(data => settasks(data));
+    getAllTasks();
   }, []);
 
+  const getAllTasks = () => {
+    return getAllTasksAPI()
+      .then((tasks) => {
+        const convertedTasks = tasks.map(convertFromAPI);
+        settasks(convertedTasks);
+      })
+  }
+ 
 
 // toggle complete feature
   const updateTask = (id) => {
-    settasks(tasks => tasks.map(task => {
-      if (task.id === id){
-        return {... task, isComplete : !task.isComplete };
-      } else {
-        return task;
-      }
-    }));
+    const task = tasks.find(task => task.id == id);
+    const markComplete = !task.isComplete;
+
+    return toggleAPI(id,markComplete)
+      .then(() => {
+        settasks(tasks => {
+          return tasks.map(task => {
+            if (task.id === id){
+              return {... task, isComplete : markComplete };
+            }
+            return task ;
+          });
+        });
+      })
+      .catch(err => {
+        console.log('error updating task :', err.response?.data || err);
+      });
   };
 
   // delete feature
   const deleteTask = (id) => {
-    settasks(tasks => tasks.filter(task => {
-      return task.id !== id;
-    }));
+    return deleteAPI(id)
+      .then(() => {
+        settasks(tasks => {
+          return tasks.filter(task => task.id !== id);
+        })
+      })
+      .catch(err => {
+        console.log('error deleting task',err.response?.data || err);
+      });
   };
   return (
     <div className="App">

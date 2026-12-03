@@ -2,6 +2,7 @@ import TaskList from './components/TaskList.jsx';
 import './App.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import NewTaskForm from './components/NewTaskForm.jsx';
 
 const kbaseURL = import.meta.env.VITE_BASE_URL;
 
@@ -31,6 +32,13 @@ const toggleAPI = (id, markComplete) => {
 
 const deleteAPI = (id) => { 
   return axios.delete(`${kbaseURL}/tasks/${id}`);
+}
+
+const createTaskAPI = (data) => {
+  return axios.post(`${kbaseURL}/tasks`,data)
+    .then((result) => {
+      return convertFromAPI(result.data);
+  });
 }
 
 // // convert from API format to our format
@@ -93,6 +101,17 @@ const App = () => {
         console.log('error deleting task',err);
       });
   };
+// add task feature
+
+  const handleNewTask =(data) => {
+    createTaskAPI(data)
+      .then(newData => {
+        settasks(oldData => [...oldData,newData]);
+      })
+      .catch(err => {
+        console.log('error adding task',err);
+      });
+  };
   return (
     <div className="App">
       <header className="App-header">
@@ -105,7 +124,11 @@ const App = () => {
             //passed down the functions to the TaskList component
             onToggle={updateTask} 
             onDelete={deleteTask}
-          /></div>
+          />
+          <NewTaskForm
+            onAddTask={handleNewTask}
+          />
+        </div>
       </main>
     </div>
   );

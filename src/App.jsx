@@ -104,6 +104,7 @@ const App = () => {
         <div>
           <TaskList 
             tasks={tasks}
+            //passed down the functions to the TaskList component
             onToggle={updateTask} 
             onDelete={deleteTask}
           /></div>

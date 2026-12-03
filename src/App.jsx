@@ -57,12 +57,14 @@ const App = () => {
         const convertedTasks = tasks.map(convertFromAPI);
         settasks(convertedTasks);
       })
-  }
- 
+      .catch(err => {
+        console.log('error getting tasks', err);
+      });
+  };
 
 // toggle complete feature
   const updateTask = (id) => {
-    const task = tasks.find(task => task.id == id);
+    const task = tasks.find(task => task.id === id);
     const markComplete = !task.isComplete;
 
     return toggleAPI(id,markComplete)
@@ -77,7 +79,7 @@ const App = () => {
         });
       })
       .catch(err => {
-        console.log('error updating task :', err.response?.data || err);
+        console.log('error updating task :', err);
       });
   };
 
@@ -90,7 +92,7 @@ const App = () => {
         })
       })
       .catch(err => {
-        console.log('error deleting task',err.response?.data || err);
+        console.log('error deleting task',err);
       });
   };
   return (
